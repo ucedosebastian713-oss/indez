@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BET POISSON IA - Stats Pro</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Poppins:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-dark: #0f172a;
+            --card-bg: #1e293b;
+            --accent-cyan: #06b6d4;
+            --accent-red: #f43f5e;
+            --text-glow: 0 0 10px rgba(6, 182, 212, 0.5);
+            --neumorphic-shadow: 8px 8px 16px #0a101f, -4px -4px 12px #1a263e;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body { 
+            background-color: var(--bg-dark); 
+            color: #e2e8f0; 
+            font-family: 'Poppins', sans-serif;
+            line-height: 1.6;
+        }
+
+        /* Navegación Futurista */
+        .nav-bar { 
+            display: flex; 
+            justify-content: space-around; 
+            background: #1e293b; 
+            padding: 12px 0; 
+            position: sticky; 
+            top: 0; 
+            z-index: 100;
+            border-bottom: 2px solid var(--accent-cyan);
+            box-shadow: 0 4px 20px rgba(0,0,0,0.5);
+        }
+        
+        .nav-bar button { 
+            background: none; 
+            border: none; 
+            color: #94a3b8; 
+            font-family: 'Orbitron', sans-serif;
+            font-weight: bold; 
+            cursor: pointer; 
+            font-size: 0.75rem; 
+            transition: 0.3s;
+            letter-spacing: 1px;
+        }
+
+        .nav-bar button:hover, .nav-bar button.active {
+            color: var(--accent-cyan);
+            text-shadow: var(--text-glow);
+        }
+
+        .container { padding: 20px; max-width: 500px; margin: auto; }
+        .hidden { display: none; }
+
+        /* Títulos */
+        h1, h2 { 
+            font-family: 'Orbitron', sans-serif; 
+            text-transform: uppercase; 
+            letter-spacing: 2px;
+            color: var(--accent-cyan);
+            text-align: center;
+            margin-bottom: 25px;
+            text-shadow: var(--text-glow);
+        }
+
+        /* Tarjetas Neumórficas */
+        .card-panel {
+            background: var(--card-bg);
+            border-radius: 20px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: var(--neumorphic-shadow);
+            border: 1px solid rgba(255,255,255,0.05);
+        }
+
+        /* Inputs y Selects */
+        label { font-size: 0.8rem; color: var(--accent-cyan); font-weight: 600; margin-left: 5px; }
+        
+        select, textarea { 
+            width: 100%; 
+            padding: 14px; 
+            margin: 8px 0 18px 0; 
+            border-radius: 12px; 
+            border: none; 
+            background: #0f172a; 
+            color: #fff; 
+            font-weight: 600;
+            box-shadow: inset 4px 4px 8px #050810, inset -2px -2px 6px #1a263e;
+            outline: none;
+        }
+
+        /* Botones Pro */
+        .btn-main { 
+            background: linear-gradient(135deg, var(--accent-cyan), #0891b2); 
+            color: #000; 
+            border: none; 
+            padding: 15px; 
+            border-radius: 12px; 
+            font-weight: 800; 
+            width: 100%; 
+            cursor: pointer; 
+            margin-top: 10px; 
+            font-family: 'Orbitron', sans-serif;
+            text-transform: uppercase;
+            transition: 0.3s;
+            box-shadow: 0 4px 15px rgba(6, 182, 212, 0.4);
+        }
+        
+        .btn-main:active { transform: scale(0.96); box-shadow: none; }
+        
+        .btn-secondary {
+            background: #334155;
+            color: #f8fafc;
+            border: none;
+            padding: 10px;
+            border-radius: 8px;
+            font-size: 0.8rem;
+            margin-top: 8px;
+            cursor: pointer;
+        }
+
+        /* Gráficos Circulares Avanzados */
+        .circle-container { 
+            display: flex; 
+            justify-content: space-around; 
+            margin: 25px 0;
+            background: rgba(15, 23, 42, 0.5);
+            padding: 20px 10px;
+            border-radius: 20px;
+        }
+        
+        .stat-circle { position: relative; width: 75px; height: 75px; }
+        .stat-circle svg { transform: rotate(-90deg); width: 75px; height: 75px; }
+        .stat-circle circle { fill: none; stroke-width: 7; stroke-linecap: round; }
+        .stat-circle .bg { stroke: #1e293b; }
+        .stat-circle .progress { 
+            stroke-dasharray: 226; 
+            stroke-dashoffset: 226; 
+            transition: 1.5s cubic-bezier(0.4, 0, 0.2, 1);
+            filter: drop-shadow(0 0 5px var(--accent-cyan));
+        }
+        
+        .stat-circle .text { 
+            position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); 
+            font-size: 14px; font-weight: bold; font-family: 'Orbitron', sans-serif; color: #fff;
+        }
+        
+        .label-circle { font-size: 9px; text-align: center; margin-top: 8px; color: #94a3b8; font-weight: bold; }
+
+        /* Cupones con Estilo Carpeta */
+        .coupon-section { margin-bottom: 25px; }
+        .coupon-section h2 { 
+            font-size: 0.9rem; text-align: left; border-left: 4px solid var(--accent-cyan); 
+            padding-left: 10px; margin-bottom: 12px; color: #f8fafc; 
+        }
+        
+        .coupon-item { 
+            display: flex; justify-content: space-between; align-items: center; 
+            background: #1e293b; padding: 14px; border-radius: 12px; margin-bottom: 8px; 
+            box-shadow: 4px 4px 10px #0a101f; border-right: 2px solid var(--accent-cyan);
+        }
+        
+        .coupon-val { 
+            background: #0f172a; color: var(--accent-cyan); padding: 4px 10px; 
+            border-radius: 6px; font-weight: bold; font-family: 'Orbitron', sans-serif;
+            border: 1px solid var(--accent-cyan); font-size: 0.8rem;
+        }
+
+        /* Stats Extra Area */
+        .extra-box {
+            background: #0f172a;
+            padding: 15px;
+            border-radius: 12px;
+            margin-top: 15px;
+            border: 1px ridge rgba(6, 182, 212, 0.2);
+        }
+
+        hr { border: 0; border-top: 1px solid #334155; margin: 15px 0; }
+
+        .league-item {
+            background: #1e293b; margin-bottom: 10px; padding: 12px; border-radius: 10px;
+            display: flex; justify-content: space-between; align-items: center;
+        }
+    </style>
+</head>
+<body>
+
+    <nav class="nav-bar">
+        <button onclick="showScreen('screen-main')">ANALYZER</button>
+        <button onclick="showScreen('screen-load')">DATABASE</button>
+        <button onclick="showScreen('screen-coupons')">FOLDERS</button>
+    </nav>
+
+    <div class="container">
+        
+        <div id="screen-main">
+            <h1>FÚTBOL IA PRO</h1>
+            
+            <div class="card-panel">
+                <label>LIGA SELECCIONADA</label>
+                <select id="main-league-select" onchange="loadTeamsForMatch()">
+                    <option value="">-- SELECCIONAR --</option>
+                </select>
+
+                <div id="team-selectors" class="hidden">
+                    <label>EQUIPO LOCAL</label>
+                    <select id="select-local"></select>
+                    <label>EQUIPO VISITANTE</label>
+                    <select id="select-away"></select>
+                    <button class="btn-main" onclick="calculateMatch()">ANALIZAR PARTIDO</button>
+                </div>
+            </div>
+
+            <div id="results-area" class="hidden card-panel">
+                <h3 id="match-name" style="text-align: center; font-family: 'Orbitron'; color: var(--accent-cyan);"></h3>
+                
+                <div class="circle-container">
+                    <div class="stat-item">
+                        <div class="stat-circle">
+                            <svg><circle class="bg" cx="37.5" cy="37.5" r="33"/><circle id="circle-l" class="progress" cx="37.5" cy="37.5" r="33"/></svg>
+                            <div id="txt-l" class="text">0%</div>
+                        </div>
+                        <div class="label-circle">GANA L</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-circle">
+                            <svg><circle class="bg" cx="37.5" cy="37.5" r="33"/><circle id="circle-e" class="progress" cx="37.5" cy="37.5" r="33"/></svg>
+                            <div id="txt-e" class="text">0%</div>
+                        </div>
+                        <div class="label-circle">EMPATE</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-circle">
+                            <svg><circle class="bg" cx="37.5" cy="37.5" r="33"/><circle id="circle-v" class="progress" cx="37.5" cy="37.5" r="33"/></svg>
+                            <div id="txt-v" class="text">0%</div>
+                        </div>
+                        <div class="label-circle">GANA V</div>
+                    </div>
+                </div>
+
+                <div id="extra-stats" class="extra-box" style="font-size: 0.85rem;"></div>
+
+                <button class="btn-main" style="background: #10b981; margin-top: 20px;" onclick="importToCoupons()">IMPORTAR A CUPONES</button>
+                <button class="btn-secondary" style="width: 100%;" onclick="window.print()">GENERAR REPORTE (PDF)</button>
+            </div>
+        </div>
+
+        <div id="screen-load" class="hidden">
+            <h2>LIGAS Y TABLAS</h2>
+            <div id="leagues-list"></div>
+            <button class="btn-main" style="background: var(--accent-red); margin-top: 40px;" onclick="clearAllData()">BORRAR DATABASE</button>
+        </div>
+
+        <div id="screen-coupons" class="hidden">
+            <h2>CARPETA DE PROBABILIDADES</h2>
+            <button class="btn-secondary" onclick="clearCoupons()" style="margin-bottom:20px;">VACIAR TODO</button>
+            
+            <div class="coupon-section"><h2>Win / Draw (>=60%)</h2><div id="c-fulltime"></div></div>
+            <div class="coupon-section"><h2>Over 1.5 (>80%)</h2><div id="c-o15"></div></div>
+            <div class="coupon-section"><h2>Over 2.5 (>55%)</h2><div id="c-o25"></div></div>
+            <div class="coupon-section"><h2>Under 2.5 (>60%)</h2><div id="c-u25"></div></div>
+            <div class="coupon-section"><h2>Under 3.5 (>80%)</h2><div id="c-u35"></div></div>
+            <div class="coupon-section"><h2>Score Prediction</h2><div id="c-exact"></div></div>
+        </div>
+
+    </div>
+
+    <script>
+        // --- AQUÍ VA EXACTAMENTE TU MISMO JAVASCRIPT ---
+        // Pega aquí debajo todo el bloque <script> que ya tienes, 
+        // desde la definición de "const leagues" hasta el final.
+        // No he tocado la lógica para que tu sistema de cálculo siga funcionando al 100%.
+        
+        const leagues = [
+            {id: 'py_1', name: 'Paraguay Primera', flag: '🇵🇾'},
+            {id: 'en_1', name: 'Premier League', flag: '🏴󠁧󠁢󠁥󠁮󠁧󠁿'},
+            {id: 'en_2', name: 'Championship', flag: '🏴󠁧󠁢󠁥󠁮󠁧󠁿'},
+            {id: 'en_3', name: 'League One', flag: '🏴󠁧󠁢󠁥󠁮󠁧󠁿'},
+            {id: 'de_1', name: 'Bundesliga', flag: '🇩🇪'},
+            {id: 'de_2', name: 'Bundesliga 2', flag: '🇩🇪'},
+            {id: 'sa_1', name: 'Arabia Saudita', flag: '🇸🇦'},
+            {id: 'kr_1', name: 'Corea del Sur K1', flag: '🇰🇷'},
+            {id: 'es_1', name: 'España LaLiga', flag: '🇪🇸'},
+            {id: 'it_1', name: 'Italia Serie A', flag: '🇮🇹'}
+        ];
+
+        let database = JSON.parse(localStorage.getItem('fb_predictor_db')) || {};
+        let coupons = JSON.parse(localStorage.getItem('fb_predictor_coupons')) || [];
+
+        function showScreen(id) {
+            document.querySelectorAll('.container > div').forEach(d => d.classList.add('hidden'));
+            document.getElementById(id).classList.remove('hidden');
+            if(id === 'screen-load') renderLeagueCarga();
+            if(id === 'screen-main') updateLeagueSelect();
+            if(id === 'screen-coupons') renderCoupons();
+        }
+
+        function renderLeagueCarga() {
+            const list = document.getElementById('leagues-list');
+            list.innerHTML = leagues.map(l => `
+                <div class="league-item">
+                    <div><b>${l.flag} ${l.name}</b></div>
+                    <button class="btn-secondary" onclick="toggleCarga('${l.id}')">CARGAR DATA</button>
+                </div>
+                <div id="carga-${l.id}" class="hidden" style="background: rgba(0,0,0,0.3); padding:15px; border-radius:10px; margin-bottom:15px;">
+                    <textarea id="local-${l.id}" placeholder="Pegar Tabla LOCAL..."></textarea>
+                    <textarea id="away-${l.id}" placeholder="Pegar Tabla VISITANTE..."></textarea>
+                    <button class="btn-main" onclick="processAndSave('${l.id}')">PROCESAR LIGA</button>
+                </div>
+            `).join('');
+        }
+
+        function toggleCarga(id) {
+            document.getElementById(`carga-${id}`).classList.toggle('hidden');
+        }
+
+        function processAndSave(leagueId) {
+            const localRaw = document.getElementById(`local-${leagueId}`).value;
+            const awayRaw = document.getElementById(`away-${leagueId}`).value;
+            if(!localRaw || !awayRaw) return alert("Pega ambas tablas");
+            const localData = parseSoccerTable(localRaw);
+            const awayData = parseSoccerTable(awayRaw);
+            database[leagueId] = {
+                localTeams: localData.teams, awayTeams: awayData.teams,
+                avgLeagueLocalAnotado: localData.avgAnotado, avgLeagueLocalRecibido: localData.avgRecibido,
+                avgLeagueAwayAnotado: awayData.avgAnotado, avgLeagueAwayRecibido: awayData.avgRecibido
+            };
+            localStorage.setItem('fb_predictor_db', JSON.stringify(database));
+            alert("✅ Liga Guardada");
+            toggleCarga(leagueId);
+        }
+
+        function parseSoccerTable(text) {
+            const lines = text.trim().split('\n');
+            let teams = [];
+            let totalGF = 0, totalGC = 0, totalPJ = 0;
+            lines.forEach(line => {
+                const cols = line.split(/\t|\s{2,}/); 
+                if(cols.length >= 8) {
+                    const name = cols[1].trim();
+                    const pj = parseInt(cols[2]);
+                    const gf = parseInt(cols[6]);
+                    const gc = parseInt(cols[7]);
+                    if(!isNaN(pj) && pj > 0) {
+                        teams.push({ name, pj, gf, gc, promAnotado: gf/pj, promRecibido: gc/pj });
+                        totalGF += gf; totalGC += gc; totalPJ += pj;
+                    }
+                }
+            });
+            const avgAnotado = totalGF / totalPJ;
+            const avgRecibido = totalGC / totalPJ;
+            teams.forEach(t => {
+                t.fuerzaAtaque = t.promAnotado / avgAnotado;
+                t.fuerzaDefensa = t.promRecibido / avgRecibido;
+            });
+            return { teams, avgAnotado, avgRecibido };
+        }
+
+        function calculateMatch() {
+            const leagueId = document.getElementById('main-league-select').value;
+            const locName = document.getElementById('select-local').value;
+            const visName = document.getElementById('select-away').value;
+            const league = database[leagueId];
+            const tLoc = league.localTeams.find(t => t.name === locName);
+            const tVis = league.awayTeams.find(t => t.name === visName);
+            const expL = tLoc.fuerzaAtaque * tVis.fuerzaDefensa * league.avgLeagueLocalAnotado;
+            const expV = tVis.fuerzaAtaque * tLoc.fuerzaDefensa * league.avgLeagueAwayAnotado;
+            let probL = 0, probE = 0, probV = 0;
+            let over15 = 0, over25 = 0, under25 = 0, under35 = 0, btts = 0;
+            let scores = [];
+            for(let i=0; i<8; i++) {
+                for(let j=0; j<8; j++) {
+                    let p = poisson(i, expL) * poisson(j, expV);
+                    if(i > j) probL += p; else if(i === j) probE += p; else probV += p;
+                    if(i+j > 1.5) over15 += p;
+                    if(i+j > 2.5) over25 += p; else under25 += p;
+                    if(i+j < 3.5) under35 += p;
+                    if(i > 0 && j > 0) btts += p;
+                    scores.push({ s: `${i}-${j}`, p: p*100 });
+                }
+            }
+            scores.sort((a,b) => b.p - a.p);
+            const top5 = scores.slice(0,5);
+            displayResults(probL, probE, probV, over15, over25, under25, under35, btts, top5, locName, visName);
+        }
+
+        function poisson(k, lambda) { return (Math.exp(-lambda) * Math.pow(lambda, k)) / factorial(k); }
+        function factorial(n) { return n<=1 ? 1 : n * factorial(n-1); }
+
+        function displayResults(l, e, v, o15, o25, u25, u35, bt, top, nL, nV) {
+            document.getElementById('results-area').classList.remove('hidden');
+            document.getElementById('match-name').innerText = `${nL} vs ${nV}`;
+            updateCircle('l', l*100);
+            updateCircle('e', e*100);
+            updateCircle('v', v*100);
+            document.getElementById('extra-stats').innerHTML = `
+                <div style="display:grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom:10px;">
+                    <div>OVER 1.5: <span style="color:var(--accent-cyan)">${(o15*100).toFixed(1)}%</span></div>
+                    <div>OVER 2.5: <span style="color:var(--accent-cyan)">${(o25*100).toFixed(1)}%</span></div>
+                    <div>UNDER 2.5: <span style="color:var(--accent-cyan)">${(u25*100).toFixed(1)}%</span></div>
+                    <div>UNDER 3.5: <span style="color:var(--accent-cyan)">${(u35*100).toFixed(1)}%</span></div>
+                </div>
+                <div style="text-align:center; margin-bottom:10px;">BTTS: <span style="color:var(--accent-cyan)">${(bt*100).toFixed(1)}%</span></div>
+                <hr>
+                <p style="text-align:center; color:var(--accent-cyan); font-weight:bold; margin-bottom:5px;">TOP 5 MARCADORES</p>
+                ${top.map(s => `<div style="display:flex; justify-content:space-between"><span>${s.s}</span> <b style="color:var(--accent-cyan)">${s.p.toFixed(1)}%</b></div>`).join('')}
+            `;
+            window.lastCalc = { nL, nV, l, e, v, o15, o25, u25, u35, top };
+        }
+
+        function updateCircle(id, val) {
+            const circle = document.getElementById(`circle-${id}`);
+            const txt = document.getElementById(`txt-${id}`);
+            const offset = 226 - (226 * val) / 100;
+            circle.style.strokeDashoffset = offset;
+            txt.innerText = Math.round(val) + "%";
+            if(val >= 60) circle.style.stroke = "#10b981";
+            else if(val >= 45) circle.style.stroke = "#f59e0b";
+            else circle.style.stroke = "#f43f5e";
+        }
+
+        function importToCoupons() {
+            const data = window.lastCalc;
+            if(!data) return;
+            const res = { match: `${data.nL} vs ${data.nV}`, data: data };
+            coupons.push(res);
+            localStorage.setItem('fb_predictor_coupons', JSON.stringify(coupons));
+            alert("Importado a Cupones ✅");
+        }
+
+        function renderCoupons() {
+            const cats = { 'c-fulltime': [], 'c-o15': [], 'c-o25': [], 'c-u25': [], 'c-u35': [], 'c-exact': [] };
+            coupons.forEach(c => {
+                const d = c.data;
+                if(d.l >= 0.60) cats['c-fulltime'].push(`${c.match} <span class="coupon-val">(1) ${(d.l*100).toFixed(0)}%</span>`);
+                if(d.v >= 0.60) cats['c-fulltime'].push(`${c.match} <span class="coupon-val">(2) ${(d.v*100).toFixed(0)}%</span>`);
+                if(d.o15 >= 0.80) cats['c-o15'].push(`${c.match} <span class="coupon-val">O1.5 ${(d.o15*100).toFixed(0)}%</span>`);
+                if(d.o25 >= 0.55) cats['c-o25'].push(`${c.match} <span class="coupon-val">O2.5 ${(d.o25*100).toFixed(0)}%</span>`);
+                if(d.u25 >= 0.60) cats['c-u25'].push(`${c.match} <span class="coupon-val">U2.5 ${(d.u25*100).toFixed(0)}%</span>`);
+                if(d.u35 >= 0.80) cats['c-u35'].push(`${c.match} <span class="coupon-val">U3.5 ${(d.u35*100).toFixed(0)}%</span>`);
+                const top1 = d.top[0];
+                const validos = ["2-1", "1-2", "2-0", "0-2", "2-2", "3-0", "0-3"];
+                if(validos.includes(top1.s)) cats['c-exact'].push(`${c.match} <span class="coupon-val">${top1.s} (${top1.p.toFixed(1)}%)</span>`);
+            });
+            for(let id in cats) {
+                document.getElementById(id).innerHTML = cats[id].map(html => `<div class="coupon-item">${html}</div>`).join('') || '<p style="font-size:12px; color:gray">Sin partidos.</p>';
+            }
+        }
+
+        function updateLeagueSelect() {
+            const sel = document.getElementById('main-league-select');
+            const savedIds = Object.keys(database);
+            sel.innerHTML = '<option value="">-- Elige una liga --</option>' + 
+                leagues.filter(l => savedIds.includes(l.id)).map(l => `<option value="${l.id}">${l.flag} ${l.name}</option>`).join('');
+        }
+
+        function loadTeamsForMatch() {
+            const id = document.getElementById('main-league-select').value;
+            if(!id) return;
+            const league = database[id];
+            document.getElementById('team-selectors').classList.remove('hidden');
+            fillSelect('select-local', league.localTeams);
+            fillSelect('select-away', league.awayTeams);
+        }
+
+        function fillSelect(id, teams) {
+            const sel = document.getElementById(id);
+            sel.innerHTML = teams.map(t => `<option value="${t.name}">${t.name}</option>`).join('');
+        }
+
+        function clearAllData() { if(confirm("¿Borrar todas las ligas cargadas?")) { localStorage.removeItem('fb_predictor_db'); location.reload(); } }
+        function clearCoupons() { if(confirm("¿Vaciar carpeta de cupones?")) { coupons = []; localStorage.removeItem('fb_predictor_coupons'); renderCoupons(); } }
+
+        updateLeagueSelect();
+    </script>
+</body>
+</html>
